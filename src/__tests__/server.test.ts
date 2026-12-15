@@ -168,6 +168,51 @@ describe('MCP server', () => {
     await client.close()
   })
 
+  it('maps list_exit_surveys input to the admin API query', async () => {
+    const counts = { technical_issue: 1, not_a_good_fit: 0, bad_experience: 0, other: 0 }
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        success: true,
+        surveys: [
+          { id: 's1', reason: 'technical_issue', comment: 'Slow', createdAt: '2026-12-01' },
+        ],
+        total: 1,
+        page: 2,
+        pageSize: 5,
+        counts,
+      })
+    )
+    const client = await connect(url)
+    const result = await client.callTool({
+      name: 'list_exit_surveys',
+      arguments: { reason: 'technical_issue', page: 2, pageSize: 5 },
+    })
+
+    const requested = new URL(String(fetchMock.mock.calls[0][0]))
+    expect(requested.pathname).toBe('/api/admin/exit-surveys')
+    expect(Object.fromEntries(requested.searchParams)).toEqual({
+      reason: 'technical_issue',
+      page: '2',
+      pageSize: '5',
+    })
+    expect(result.isError).toBeFalsy()
+    const body = JSON.parse(textOf(result))
+    expect(body.surveys[0].comment).toBe('Slow')
+    expect(body.counts).toEqual(counts)
+    await client.close()
+  })
+
+  it('rejects an unknown exit survey reason without calling the admin API', async () => {
+    const client = await connect(url)
+    const result = await client.callTool({
+      name: 'list_exit_surveys',
+      arguments: { reason: 'too_expensive' },
+    })
+    expect(result.isError).toBe(true)
+    expect(fetchMock).not.toHaveBeenCalled()
+    await client.close()
+  })
+
   it('url-encodes ids in path parameters', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ success: true, profile: { id: 'a/b' } }))
     const client = await connect(url)

@@ -18,6 +18,7 @@ All tools are annotated `readOnlyHint: true`. All timestamps are UTC.
 | `search_profiles`        | `GET /profiles`           | Search by name / city / country / id / email / phone; filter by `country`, activity `segments`                                         |
 | `get_user`               | `GET /users/:id`          | User account status, roles, language, origin, lastSeenAt, linked profile summary                                                       |
 | `search_users`           | `GET /users`              | Search accounts by id / email / phone; `hasProfile=false` finds signups that never onboarded                                           |
+| `list_exit_surveys`      | `GET /exit-surveys`       | Anonymous account deletion survey answers (reason, comment), newest first, plus per-reason totals. Filter by `reason`, paginated       |
 | `list_profile_countries` | `GET /profiles/countries` | Distinct profile country codes                                                                                                         |
 | `list_user_origins`      | `GET /users/origins`      | Distinct signup brand domains                                                                                                          |
 | `list_tags`              | `GET /tags`               | Interest tags by popularity with translations                                                                                          |
