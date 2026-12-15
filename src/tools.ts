@@ -15,6 +15,12 @@ const id = (what: string) => z.string().min(1).max(64).describe(`${what} id (cui
 
 const TrustReason = z.enum(['PROFILE_UNVETTED', 'SPAM_BURST'])
 const ActivitySegment = z.enum(['new', 'frequent', 'returning', 'dormant'])
+const AccountDeletionReason = z.enum([
+  'technical_issue',
+  'not_a_good_fit',
+  'bad_experience',
+  'other',
+])
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -148,6 +154,27 @@ export const TOOLS = [
     request: ({ search, hasProfile, page, pageSize }) => ({
       path: '/users',
       query: { search, hasProfile, page, pageSize },
+    }),
+  }),
+
+  // ---- Feedback ----
+  def({
+    name: 'list_exit_surveys',
+    title: 'Exit surveys',
+    description:
+      'Account deletion survey answers, newest first. Each answer has reason ' +
+      '(technical_issue, not_a_good_fit, bad_experience, other), an optional free-text ' +
+      'comment and createdAt. Answers are anonymous: they are submitted after the account is ' +
+      'deleted and are not linked to any user or profile. `counts` holds the number of ' +
+      'answers per reason across all answers, regardless of the `reason` filter.',
+    input: {
+      reason: AccountDeletionReason.optional().describe('Only answers with this reason'),
+      page,
+      pageSize,
+    },
+    request: ({ reason, page, pageSize }) => ({
+      path: '/exit-surveys',
+      query: { reason, page, pageSize },
     }),
   }),
 
