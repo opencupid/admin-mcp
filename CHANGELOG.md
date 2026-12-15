@@ -1,5 +1,11 @@
 # @opencupid/admin-mcp
 
+## 0.2.0
+
+### Minor Changes
+
+- dc9738d: Add `list_exit_surveys` tool exposing account deletion survey answers
+
 ## 0.1.1
 
 ### Patch Changes
